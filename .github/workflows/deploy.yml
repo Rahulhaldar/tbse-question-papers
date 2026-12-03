@@ -1,4 +1,4 @@
-name: Deploy TBSE Question Papers to GitHub Pages
+name: Publish PDF & ZIP Assets to GitHub Pages
 
 on:
   push:
@@ -20,14 +20,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Refresh papers metadata from PDF folders
+      - name: Refresh papers metadata & ZIP archives
         run: python3 scripts/generate_papers_json.py
+      - name: Stage static PDF & ZIP CDN directory
+        run: |
+          mkdir -p _pages
+          cp -r pdfs downloads data .nojekyll _pages/
+          printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TBSE Question Papers CDN</title></head><body style="font-family:system-ui,sans-serif;padding:2rem;max-width:600px;margin:auto;color:#14111f"><h1>TBSE Question Papers — PDF &amp; ZIP CDN</h1><p>This GitHub Pages endpoint serves the verified PDFs, ZIP bundles, and metadata JSON for the TBSE Question Papers Next.js app.</p><ul><li><a href="data/papers.json">data/papers.json</a></li><li><a href="downloads/TBSE_Class10_All_Years.zip">Class 10 Full ZIP</a></li><li><a href="downloads/TBSE_Class12_All_Years.zip">Class 12 Full ZIP</a></li></ul></body></html>\n' > _pages/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_pages'
 
   deploy:
     environment:

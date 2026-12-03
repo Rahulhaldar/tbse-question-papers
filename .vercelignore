@@ -1,0 +1,6 @@
+# Keep large PDFs and ZIP bundles hosted on GitHub without duplicating them in Vercel
+pdfs/
+downloads/
+.github/
+_pages/
+.git/
