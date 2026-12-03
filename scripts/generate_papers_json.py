@@ -6,11 +6,13 @@ from __future__ import annotations
 import json
 import os
 import re
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PDFS_DIR = ROOT_DIR / "pdfs"
+DOWNLOADS_DIR = ROOT_DIR / "downloads"
 OUTPUT_FILE = ROOT_DIR / "data" / "papers.json"
 
 SUBJECT_NOTES = {
@@ -131,6 +133,43 @@ def parse_pdf_metadata(pdf_path: Path, class_folder: str, year_folder: str) -> d
     }
 
 
+def build_class_zip(papers: list[dict], class_num: int, zip_name: str) -> dict | None:
+    """Create a deterministic ZIP bundle containing all years of PDFs for a given class."""
+    class_papers = sorted(
+        [p for p in papers if p["classNumber"] == class_num],
+        key=lambda item: (str(item["year"]), item["filename"]),
+    )
+    if not class_papers:
+        return None
+
+    DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    zip_path = DOWNLOADS_DIR / zip_name
+    tmp_path = DOWNLOADS_DIR / f".{zip_name}.tmp"
+
+    with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for paper in class_papers:
+            src_pdf = ROOT_DIR / paper["pdfPath"]
+            arc_name = f"TBSE_Class{class_num}_All_Years/{paper['year']}/{paper['filename']}"
+            info = zipfile.ZipInfo(filename=arc_name, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, src_pdf.read_bytes())
+
+    tmp_path.replace(zip_path)
+    zip_size = zip_path.stat().st_size
+    years = sorted({p["year"] for p in class_papers})
+    return {
+        "class": f"Class {class_num}",
+        "classNumber": class_num,
+        "filename": zip_name,
+        "zipPath": f"downloads/{zip_name}",
+        "paperCount": len(class_papers),
+        "years": years,
+        "fileSize": zip_size,
+        "fileSizeFormatted": format_size(zip_size),
+    }
+
+
 def build_database() -> dict:
     """Walk pdfs/ and build the papers database dictionary."""
     papers: list[dict] = []
@@ -159,10 +198,19 @@ def build_database() -> dict:
         )
     )
 
+    archives = {}
+    c10_zip = build_class_zip(papers, 10, "TBSE_Class10_All_Years.zip")
+    c12_zip = build_class_zip(papers, 12, "TBSE_Class12_All_Years.zip")
+    if c10_zip:
+        archives["class10"] = c10_zip
+    if c12_zip:
+        archives["class12"] = c12_zip
+
     return {
         "title": "TBSE Question Papers",
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "totalPapers": len(papers),
+        "archives": archives,
         "papers": papers,
     }
 

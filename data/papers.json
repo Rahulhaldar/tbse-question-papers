@@ -1,7 +1,38 @@
 {
   "title": "TBSE Question Papers",
-  "generatedAt": "2026-12-03T05:12:29Z",
+  "generatedAt": "2026-12-03T05:48:27Z",
   "totalPapers": 66,
+  "archives": {
+    "class10": {
+      "class": "Class 10",
+      "classNumber": 10,
+      "filename": "TBSE_Class10_All_Years.zip",
+      "zipPath": "downloads/TBSE_Class10_All_Years.zip",
+      "paperCount": 34,
+      "years": [
+        2019,
+        2023,
+        2024,
+        2025
+      ],
+      "fileSize": 6091099,
+      "fileSizeFormatted": "5.81 MB"
+    },
+    "class12": {
+      "class": "Class 12",
+      "classNumber": 12,
+      "filename": "TBSE_Class12_All_Years.zip",
+      "zipPath": "downloads/TBSE_Class12_All_Years.zip",
+      "paperCount": 32,
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "fileSize": 7532103,
+      "fileSizeFormatted": "7.18 MB"
+    }
+  },
   "papers": [
     {
       "id": "TBSE_Class10_2025_Bengali_Even_1301",
