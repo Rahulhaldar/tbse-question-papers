@@ -46,6 +46,8 @@ declare global {
   }
 }
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 function loadPdfJs(): Promise<PdfJsLib> {
   if (typeof window === "undefined") {
     return Promise.reject(new Error("Browser required"));
@@ -56,11 +58,11 @@ function loadPdfJs(): Promise<PdfJsLib> {
   if (!window.__pdfjsLoaderPromise) {
     window.__pdfjsLoaderPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/pdfjs/pdf.min.js";
+      script.src = `${BASE_PATH}/pdfjs/pdf.min.js`;
       script.async = true;
       script.onload = () => {
         if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.js";
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = `${BASE_PATH}/pdfjs/pdf.worker.min.js`;
           resolve(window.pdfjsLib);
         } else {
           reject(new Error("PDF.js failed to initialize"));
