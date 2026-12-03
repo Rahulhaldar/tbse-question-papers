@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TBSE Question Papers — Free Online Library</title>
+  <meta name="description" content="Browse, search, preview, and download TBSE Class 10 and Class 12 previous-year examination question papers organized by year, subject, and exam type." />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="TBSE Question Papers Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>TBSE Question Papers</strong>
+          <span>Free Online Archive</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#classes">Classes</a>
+        <a href="#latest">Latest Papers</a>
+        <a href="#library">Browse All</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Tripura Board of Secondary Education</p>
+          <h1>Previous Year Question Papers, Organized &amp; Free</h1>
+          <p class="hero-subtitle">
+            Search, preview online, and download original TBSE Class 10 and Class 12 examination papers by year, subject, paper code, and Odd/Even series.
+          </p>
+
+          <div class="search-box" role="search">
+            <label for="searchInput" class="sr-only">Search question papers</label>
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search by subject, year, paper code (e.g., 1305), or filename..."
+              autocomplete="off"
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Clear search" hidden>
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <aside class="hero-stats" aria-label="Library overview">
+          <div class="stat-card">
+            <span class="stat-label">Total Available Papers</span>
+            <strong class="stat-value" id="totalPapersCount">—</strong>
+          </div>
+          <div class="stat-row">
+            <div class="stat-mini">
+              <span class="stat-label">Class 10</span>
+              <strong id="class10Count">—</strong>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Class 12</span>
+              <strong id="class12Count">—</strong>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Years</span>
+              <strong id="yearsCount">—</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Class Selection Section -->
+    <section id="classes" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Browse by Class</h2>
+          <p>Select a board examination level to filter the library instantly.</p>
+        </div>
+
+        <div class="class-grid">
+          <button type="button" class="class-card" data-select-class="Class 10">
+            <div class="class-card-top">
+              <span class="class-badge">Madhyamik</span>
+              <span class="class-count" id="cardClass10Count">0 papers</span>
+            </div>
+            <h3>Class 10 Question Papers</h3>
+            <p>Bengali, English, Mathematics (Basic &amp; Standard), Science (Biology, Physics &amp; Chemistry), Social Science, and Vocational subjects.</p>
+            <span class="class-action">Browse Class 10 &rarr;</span>
+          </button>
+
+          <button type="button" class="class-card" data-select-class="Class 12">
+            <div class="class-card-top">
+              <span class="class-badge">Higher Secondary</span>
+              <span class="class-count" id="cardClass12Count">0 papers</span>
+            </div>
+            <h3>Class 12 Question Papers</h3>
+            <p>Higher Secondary (+2 Stage) previous-year question papers across Arts, Science, and Commerce streams.</p>
+            <span class="class-action">Browse Class 12 &rarr;</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest Added Papers -->
+    <section id="latest" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Latest Added Papers</h2>
+          <p>Most recent examination papers available in the archive.</p>
+        </div>
+        <div id="latestPapersGrid" class="papers-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Main Filterable Library -->
+    <section id="library" class="section">
+      <div class="container">
+        <div class="section-head library-head">
+          <div>
+            <h2>Question Paper Library</h2>
+            <p id="resultsSummary">Loading papers...</p>
+          </div>
+          <button type="button" id="resetFiltersBtn" class="btn btn-ghost" hidden>
+            Reset Filters
+          </button>
+        </div>
+
+        <div class="filters-bar" role="region" aria-label="Filter question papers">
+          <div class="filter-group class-tabs" role="tablist" aria-label="Class filter">
+            <button type="button" class="tab-btn active" data-class-filter="All" role="tab" aria-selected="true">All Classes</button>
+            <button type="button" class="tab-btn" data-class-filter="Class 10" role="tab" aria-selected="false">Class 10</button>
+            <button type="button" class="tab-btn" data-class-filter="Class 12" role="tab" aria-selected="false">Class 12</button>
+          </div>
+
+          <div class="filter-selects">
+            <div class="select-wrap">
+              <label for="yearFilter">Year</label>
+              <select id="yearFilter">
+                <option value="All">All Years</option>
+              </select>
+            </div>
+
+            <div class="select-wrap">
+              <label for="subjectFilter">Subject</label>
+              <select id="subjectFilter">
+                <option value="All">All Subjects</option>
+              </select>
+            </div>
+
+            <div class="select-wrap">
+              <label for="examTypeFilter">Examination</label>
+              <select id="examTypeFilter">
+                <option value="All">All Examinations</option>
+                <option value="Odd">Odd Examination</option>
+                <option value="Even">Even Examination</option>
+                <option value="Other">Other Examination</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="papersGrid" class="papers-grid" aria-live="polite"></div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <h3 id="emptyStateTitle">No matching question papers found</h3>
+          <p id="emptyStateMessage">Try clearing your search query or adjusting the selected filters.</p>
+          <button type="button" id="emptyResetBtn" class="btn btn-primary">Show All Papers</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>TBSE Question Papers</strong> &mdash; Free Student Archive</p>
+      <p class="footer-note">All PDFs are served unmodified in their original resolution and quality.</p>
+    </div>
+  </footer>
+
+  <!-- PDF Preview Modal -->
+  <div id="pdfModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-meta">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h2 id="modalTitle">Question Paper Preview</h2>
+          <p id="modalFilename" class="modal-filename"></p>
+        </div>
+        <div class="modal-actions">
+          <a id="modalNewTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            Open in New Tab
+          </a>
+          <a id="modalDownloadBtn" href="#" download class="btn btn-primary">
+            Download PDF
+          </a>
+          <button type="button" id="modalCloseBtn" class="modal-close" aria-label="Close preview" data-close-modal>
+            &times;
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <iframe id="pdfFrame" title="PDF Question Paper Preview" src="about:blank"></iframe>
+        <div class="modal-mobile-hint">
+          If your browser does not render PDFs inline, use <strong>Open in New Tab</strong> or <strong>Download PDF</strong> above.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
