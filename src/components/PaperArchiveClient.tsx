@@ -48,6 +48,7 @@ export default function PaperArchiveClient({
 }: PaperArchiveClientProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const archivesRef = useRef<HTMLElement>(null);
+  const commandBarRef = useRef<HTMLElement>(null);
 
   const [classFilter, setClassFilter] = useState<ClassFilter>("All");
   const [examFilter, setExamFilter] = useState<ExamFilter>("All");
@@ -224,7 +225,7 @@ export default function PaperArchiveClient({
 
   const selectClass = useCallback((nextClass: ClassFilter) => {
     setClassFilter(nextClass);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    commandBarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
   const scrollToArchives = useCallback(() => {
@@ -414,10 +415,160 @@ export default function PaperArchiveClient({
       </header>
 
       <main id="top" className="mx-auto w-full max-w-5xl flex-1 px-3.5 pt-3.5 sm:px-6 sm:pt-5">
-        {/* Compact Above-the-Fold Student Command Bar */}
+        {/* Top Archive Summary Ledger Card + Full Class ZIP Bundles */}
         <section
+          id="archives"
+          ref={archivesRef}
+          aria-label="Archive summary and full ZIP downloads"
+          className="mb-3.5 grid grid-cols-1 gap-2.5 lg:grid-cols-12"
+        >
+          <aside className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs lg:col-span-7">
+            <div className="flex items-end justify-between border-b border-slate-200/80 bg-slate-50/80 px-4 py-2.5">
+              <div>
+                <span className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                  Total Papers
+                </span>
+                <strong className="mt-0.5 block text-2xl font-extrabold leading-none text-[#7C4DFF] tabular-nums">
+                  {stats.total}
+                </strong>
+              </div>
+              <div className="text-right">
+                <span className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                  Archive Size
+                </span>
+                <strong className="mt-0.5 block font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                  {stats.totalMb} MB
+                </strong>
+              </div>
+            </div>
+
+            <div className="divide-y divide-slate-200/80">
+              <button
+                type="button"
+                onClick={() => selectClass("Class 10")}
+                className="flex min-h-[50px] w-full items-center justify-between gap-3 px-4 py-2 text-left transition hover:bg-slate-50"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7C4DFF]">
+                    <FileText className="h-4 w-4" />
+                  </span>
+                  <span>
+                    <strong className="block text-sm font-semibold text-slate-900">
+                      Class 10
+                    </strong>
+                    <span className="block text-xs text-slate-500">
+                      Madhyamik Examination
+                    </span>
+                  </span>
+                </span>
+                <span className="flex items-center gap-2 text-slate-400">
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-800">
+                    {stats.c10} papers
+                  </span>
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => selectClass("Class 12")}
+                className="flex min-h-[50px] w-full items-center justify-between gap-3 px-4 py-2 text-left transition hover:bg-slate-50"
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7C4DFF]">
+                    <BookOpen className="h-4 w-4" />
+                  </span>
+                  <span>
+                    <strong className="block text-sm font-semibold text-slate-900">
+                      Class 12
+                    </strong>
+                    <span className="block text-xs text-slate-500">
+                      Higher Secondary (+2)
+                    </span>
+                  </span>
+                </span>
+                <span className="flex items-center gap-2 text-slate-400">
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-800">
+                    {stats.c12} papers
+                  </span>
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-50/50 px-4 py-2 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                <span>
+                  Years:{" "}
+                  <strong className="font-semibold text-slate-700">
+                    {stats.yearsAsc.join(", ")}
+                  </strong>
+                </span>
+              </span>
+              <span className="tabular-nums">
+                {stats.evenCount} Even &middot; {stats.oddCount} Odd
+              </span>
+            </div>
+          </aside>
+
+          {/* Separate Class 10 & Class 12 Full ZIP Downloads */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            {archives?.class10 && (
+              <a
+                href={archives.class10.rawZipUrl}
+                download={archives.class10.filename}
+                className="flex min-h-[58px] items-center justify-between gap-3 rounded-2xl border border-[#7C4DFF]/25 bg-white px-3.5 py-2.5 shadow-xs transition hover:border-[#7C4DFF]/50 hover:bg-[#F3EEFF]/50 active:scale-[0.99]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7C4DFF] text-white">
+                    <FileArchive className="h-4.5 w-4.5" />
+                  </span>
+                  <span className="min-w-0">
+                    <strong className="block truncate text-xs font-bold text-slate-900 sm:text-sm">
+                      Download Class 10 Full ZIP
+                    </strong>
+                    <span className="block font-mono text-[11px] text-slate-500">
+                      All years ({archives.class10.paperCount} PDFs) &middot;{" "}
+                      {archives.class10.fileSizeFormatted}
+                    </span>
+                  </span>
+                </span>
+                <Download className="h-4.5 w-4.5 shrink-0 text-[#7C4DFF]" />
+              </a>
+            )}
+
+            {archives?.class12 && (
+              <a
+                href={archives.class12.rawZipUrl}
+                download={archives.class12.filename}
+                className="flex min-h-[58px] items-center justify-between gap-3 rounded-2xl border border-[#7C4DFF]/25 bg-white px-3.5 py-2.5 shadow-xs transition hover:border-[#7C4DFF]/50 hover:bg-[#F3EEFF]/50 active:scale-[0.99]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7C4DFF] text-white">
+                    <FileArchive className="h-4.5 w-4.5" />
+                  </span>
+                  <span className="min-w-0">
+                    <strong className="block truncate text-xs font-bold text-slate-900 sm:text-sm">
+                      Download Class 12 Full ZIP
+                    </strong>
+                    <span className="block font-mono text-[11px] text-slate-500">
+                      All years ({archives.class12.paperCount} PDFs) &middot;{" "}
+                      {archives.class12.fileSizeFormatted}
+                    </span>
+                  </span>
+                </span>
+                <Download className="h-4.5 w-4.5 shrink-0 text-[#7C4DFF]" />
+              </a>
+            )}
+          </div>
+        </section>
+
+        {/* Compact Student Command Bar */}
+        <section
+          ref={commandBarRef}
           aria-label="Class selection and search"
-          className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:rounded-3xl sm:p-4"
+          className="scroll-mt-16 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:rounded-3xl sm:p-4"
         >
           {/* 1-Tap Class Switcher right at the top */}
           <div
@@ -703,171 +854,24 @@ export default function PaperArchiveClient({
             </div>
           )}
         </section>
-
-        {/* Archive Summary Ledger Card + Full ZIP Bundles */}
-        <section
-          id="archives"
-          ref={archivesRef}
-          aria-label="Archive summary and full ZIP downloads"
-          className="mt-7 mb-8 grid grid-cols-1 gap-3 lg:grid-cols-12"
-        >
-          <aside className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs lg:col-span-7">
-            <div className="flex items-end justify-between border-b border-slate-200/80 bg-slate-50/80 px-4 py-3">
-              <div>
-                <span className="block text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                  Total Papers
-                </span>
-                <strong className="mt-0.5 block text-2xl font-extrabold leading-none text-[#7C4DFF] tabular-nums">
-                  {stats.total}
-                </strong>
-              </div>
-              <div className="text-right">
-                <span className="block text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                  Archive Size
-                </span>
-                <strong className="mt-0.5 block font-mono text-sm font-semibold text-slate-900 tabular-nums">
-                  {stats.totalMb} MB
-                </strong>
-              </div>
-            </div>
-
-            <div className="divide-y divide-slate-200/80">
-              <button
-                type="button"
-                onClick={() => selectClass("Class 10")}
-                className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-2 text-left transition hover:bg-slate-50"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7C4DFF]">
-                    <FileText className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <strong className="block text-sm font-semibold text-slate-900">
-                      Class 10
-                    </strong>
-                    <span className="block text-xs text-slate-500">
-                      Madhyamik Examination
-                    </span>
-                  </span>
-                </span>
-                <span className="flex items-center gap-2 text-slate-400">
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-800">
-                    {stats.c10} papers
-                  </span>
-                  <ChevronRight className="h-4 w-4" />
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => selectClass("Class 12")}
-                className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-2 text-left transition hover:bg-slate-50"
-              >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3EEFF] text-[#7C4DFF]">
-                    <BookOpen className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <strong className="block text-sm font-semibold text-slate-900">
-                      Class 12
-                    </strong>
-                    <span className="block text-xs text-slate-500">
-                      Higher Secondary (+2)
-                    </span>
-                  </span>
-                </span>
-                <span className="flex items-center gap-2 text-slate-400">
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-800">
-                    {stats.c12} papers
-                  </span>
-                  <ChevronRight className="h-4 w-4" />
-                </span>
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-slate-50/50 px-4 py-2.5 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                <span>
-                  Years:{" "}
-                  <strong className="font-semibold text-slate-700">
-                    {stats.yearsAsc.join(", ")}
-                  </strong>
-                </span>
-              </span>
-              <span className="tabular-nums">
-                {stats.evenCount} Even &middot; {stats.oddCount} Odd
-              </span>
-            </div>
-          </aside>
-
-          {/* Separate Class 10 & Class 12 Full ZIP Downloads */}
-          <div className="flex flex-col justify-between gap-2.5 lg:col-span-5">
-            {archives?.class10 && (
-              <a
-                href={archives.class10.rawZipUrl}
-                download={archives.class10.filename}
-                className="flex min-h-[68px] flex-1 items-center justify-between gap-3 rounded-2xl border border-[#7C4DFF]/25 bg-white px-4 py-3 shadow-xs transition hover:border-[#7C4DFF]/50 hover:bg-[#F3EEFF]/50 active:scale-[0.99]"
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C4DFF] text-white">
-                    <FileArchive className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <strong className="block truncate text-sm font-bold text-slate-900">
-                      Download Class 10 Full ZIP
-                    </strong>
-                    <span className="block font-mono text-xs text-slate-500">
-                      All years ({archives.class10.paperCount} PDFs) &middot;{" "}
-                      {archives.class10.fileSizeFormatted}
-                    </span>
-                  </span>
-                </span>
-                <Download className="h-5 w-5 shrink-0 text-[#7C4DFF]" />
-              </a>
-            )}
-
-            {archives?.class12 && (
-              <a
-                href={archives.class12.rawZipUrl}
-                download={archives.class12.filename}
-                className="flex min-h-[68px] flex-1 items-center justify-between gap-3 rounded-2xl border border-[#7C4DFF]/25 bg-white px-4 py-3 shadow-xs transition hover:border-[#7C4DFF]/50 hover:bg-[#F3EEFF]/50 active:scale-[0.99]"
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C4DFF] text-white">
-                    <FileArchive className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <strong className="block truncate text-sm font-bold text-slate-900">
-                      Download Class 12 Full ZIP
-                    </strong>
-                    <span className="block font-mono text-xs text-slate-500">
-                      All years ({archives.class12.paperCount} PDFs) &middot;{" "}
-                      {archives.class12.fileSizeFormatted}
-                    </span>
-                  </span>
-                </span>
-                <Download className="h-5 w-5 shrink-0 text-[#7C4DFF]" />
-              </a>
-            )}
-          </div>
-        </section>
       </main>
 
-      {/* Clean Minimal Footer */}
+      {/* Clean Minimal Owner Footer */}
       <footer className="border-t border-slate-200/80 bg-white px-4 py-5 sm:px-6">
-        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <span>
-            <strong className="font-semibold text-slate-800">
-              TBSE Question Papers
-            </strong>{" "}
-            &middot; Free educational archive for students
-          </span>
+        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2.5 text-xs text-slate-500 sm:flex-row sm:items-center">
+          <div>
+            <p className="font-semibold text-slate-800">
+              Made by Rahul Haldar &middot; TBSE Question Papers
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Free educational library for Class 10 &amp; Class 12 students ({stats.yearsAsc[0]}–{stats.latestYear}). Original unmodified board PDFs.
+            </p>
+          </div>
           <a
             href="https://github.com/Rahulhaldar/tbse-question-papers"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[36px] items-center gap-1.5 font-semibold text-slate-600 hover:text-[#7C4DFF]"
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 font-semibold text-slate-600 hover:text-[#7C4DFF]"
           >
             <FolderGit2 className="h-4 w-4" />
             <span>GitHub Repository</span>
