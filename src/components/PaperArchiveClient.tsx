@@ -861,7 +861,7 @@ export default function PaperArchiveClient({
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2.5 text-xs text-slate-500 sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold text-slate-800">
-              Made by Rahul Haldar &middot; TBSE Question Papers
+              Made by 💜 Rahul Haldar &middot; TBSE Question Papers
             </p>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Free educational library for Class 10 &amp; Class 12 students ({stats.yearsAsc[0]}–{stats.latestYear}). Original unmodified board PDFs.
