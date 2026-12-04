@@ -50,7 +50,7 @@ export default function PaperArchiveClient({
   const archivesRef = useRef<HTMLElement>(null);
   const commandBarRef = useRef<HTMLElement>(null);
 
-  const [classFilter, setClassFilter] = useState<ClassFilter>("All");
+  const [classFilter, setClassFilter] = useState<ClassFilter>("Class 10");
   const [examFilter, setExamFilter] = useState<ExamFilter>("All");
   const [yearFilter, setYearFilter] = useState<string>("All");
   const [subjectFilter, setSubjectFilter] = useState<string>("All");
@@ -178,7 +178,7 @@ export default function PaperArchiveClient({
     effectiveSubjectFilter !== "All" ||
     searchQuery.trim() !== "";
 
-  const hasActiveFilters = classFilter !== "All" || isFiltering;
+  const hasActiveFilters = isFiltering;
 
   const useYearGrouping =
     (sortBy === "year-desc" || sortBy === "year-asc") && yearFilter === "All";
@@ -215,7 +215,7 @@ export default function PaperArchiveClient({
   );
 
   const resetFilters = useCallback(() => {
-    setClassFilter("All");
+    setClassFilter("Class 10");
     setExamFilter("All");
     setYearFilter("All");
     setSubjectFilter("All");
